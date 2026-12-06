@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07110c"><meta name="description" content="ASRA — qayta ishlash mumkin bo‘lgan buyumlarni qulay topshirish platformasi.">
+  <title>ASRA — Yangi hayotga aylantiramiz</title>
+  <link rel="icon" type="image/png" href="/assets/asra-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="intro" id="intro" aria-label="ASRA ishga tushmoqda">
+    <div class="intro-brand"><img src="./assets/asra-mark.png" alt="ASRA belgisi"><div class="intro-word">asra<span>.</span></div></div>
+    <p class="intro-tagline">Har bir buyumga yangi hayot.</p>
+    <div class="intro-loader"><i></i></div>
+  </div>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="site-shell" id="site">
+    <header class="topbar glass" id="topbar">
+      <a class="brand" href="#home" aria-label="ASRA bosh sahifa"><img src="./assets/asra-mark.png" alt=""><span>asra<span class="brand-dot">.</span></span></a>
+      <nav class="desktop-nav" id="desktopNav" aria-label="Asosiy menyu">
+        <span class="nav-glider" id="navGlider"></span>
+        <a href="#home" class="active">Bosh sahifa</a><a href="#materials">Mahsulotlar</a><a href="#how">Topshirish tartibi</a><a href="#about">Biz haqimizda</a><a href="#contact">Aloqa</a>
+      </nav>
+      <div class="header-right"><span class="system-state"><i></i> Tizim faol</span><a class="header-call" href="tel:+998991179292">+998 99 117 92 92 <b>↗</b></a><button class="menu-toggle" id="menuToggle" aria-label="Menyuni ochish" aria-expanded="false"><span></span><span></span></button></div>
+    </header>
+    <div class="mobile-drawer glass" id="mobileDrawer">
+      <a href="#home">Bosh sahifa <span>↗</span></a><a href="#materials">Mahsulotlar <span>↗</span></a><a href="#how">Topshirish tartibi <span>↗</span></a><a href="#about">Biz haqimizda <span>↗</span></a><a href="#contact">Aloqa <span>↗</span></a>
+    </div>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-content">
+          <div class="hero-kicker"><span class="kicker-line"></span> ANDIJON VILOYATI · BALIQCHI TUMANI</div>
+          <h1>Eski buyumlar.<br><span>Yangi qiymat.</span></h1>
+          <p class="hero-text">Uyda joy egallab turgan plastik, salafan, metall, akkumulyator va boshqa qayta ishlanadigan buyumlarni ASRA orqali oson topshiring.</p>
+          <div class="hero-buttons"><a class="button button-green" href="#materials">Mahsulot topshirish <span>↗</span></a><a class="button button-glass" href="#how"><span class="play-icon">▶</span> Qanday ishlaydi?</a></div>
+          <div class="hero-trust"><span class="trust-icon">✓</span><span>100 kg va undan ortiq miqdor uchun <b>uydan olib ketish</b></span></div>
+          <div class="hero-footnote"><span>ASRA / RECYCLING SERVICE</span><span class="foot-line"></span><span>01 — 04</span></div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-photo-wrap"><img class="hero-photo" src="https://images.pexels.com/photos/7767749/pexels-photo-7767749.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Qayta ishlash uchun yig‘ilgan plastik butilkalar"><div class="photo-shade"></div><div class="photo-caption"><span class="caption-mark">↻</span><div><b>Qayta ishlash — toza kelajak</b><small>Har bir topshirilgan buyum muhim</small></div></div></div>
+          <div class="hero-float float-top glass"><span class="float-symbol">♻</span><div><b>Mas’uliyatli topshirish</b><small>Birgalikda tabiatni asraymiz</small></div></div>
+          <div class="hero-float float-bottom glass"><span class="float-symbol">100<span>kg</span></span><div><b>Uydan olib ketish</b><small>100 kg va undan yuqori</small></div></div>
+          <div class="hero-orbit"></div>
+        </div>
+      </section>
+
+      <section class="quick-facts glass" aria-label="ASRA xizmatlari haqida">
+        <div class="fact"><span class="fact-icon">◈</span><div><b>20 xil mahsulot</b><small>Turli qayta ishlanadigan buyumlar</small></div></div>
+        <div class="fact"><span class="fact-icon">⌂</span><div><b>Uydan olib ketish</b><small>100 kg dan boshlab</small></div></div>
+        <div class="fact"><span class="fact-icon">◷</span><div><b>Tezkor aloqa</b><small>Arizadan keyin bog‘lanamiz</small></div></div>
+        <div class="fact"><span class="fact-icon">⌖</span><div><b>Baliqchi tumani</b><small>Andijon viloyati</small></div></div>
+      </section>
+
+      <section class="section materials-section" id="materials">
+        <div class="section-head"><div><div class="eyebrow">QABUL QILINADIGAN MAHSULOTLAR</div><h2>Uyda nima borligini <span>tanlang.</span></h2></div><p>Mahsulotni belgilang, miqdorini yozing va ariza yuboring. Qolganini biz kelishib olamiz.</p></div>
+        <div class="catalog-bar glass"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Mahsulot nomini qidiring..." autocomplete="off"><kbd>/</kbd></label><div class="filter-track" id="filters"><button class="filter active" data-filter="all">Barchasi</button><button class="filter" data-filter="plastic">Plastik</button><button class="filter" data-filter="metal">Metall</button><button class="filter" data-filter="paper">Qog‘oz</button><button class="filter" data-filter="other">Boshqa</button></div></div>
+        <div class="product-grid" id="productGrid"></div><div class="empty-state glass" id="emptyState" hidden>Bu nomdagi mahsulot topilmadi. Boshqa so‘z bilan qidirib ko‘ring.</div>
+      </section>
+
+      <section class="pickup-panel glass" id="how">
+        <div class="pickup-art"><div class="pickup-ring">⌂</div><span class="pickup-spark spark-a">✳</span><span class="pickup-spark spark-b">✦</span></div>
+        <div class="pickup-copy"><div class="eyebrow">KATTA MIQDOR UCHUN QULAYLIK</div><h2>100 kg dan oshdimi?<br><span>Biz boramiz.</span></h2><p>Mahsulotlaringiz jami 100 kg yoki undan ko‘p bo‘lsa, arizada “Uydan olib ketish” bandini tanlang. Xodimimiz siz bilan bog‘lanib, kelishilgan vaqtda manzilingizga boradi.</p></div>
+        <div class="pickup-action"><div class="weight-badge"><b>100+</b><small>KILOGRAMM</small></div><a class="button button-green" href="#materials">Mahsulot tanlash <span>↗</span></a></div>
+      </section>
+
+      <section class="section steps-section">
+        <div class="section-head"><div><div class="eyebrow">OSON VA TUSHUNARLI</div><h2>Uch qadamda <span>topshiring.</span></h2></div><p>Buyumlaringizni topshirish uchun uzoq ro‘yxatdan o‘tish shart emas.</p></div>
+        <div class="steps-grid"><article class="step-card glass"><div class="step-top"><span>01 / TANLASH</span><span class="step-icon">▦</span></div><h3>Mahsulotni tanlang</h3><p>Ro‘yxatdan kerakli buyumni belgilang va taxminiy miqdorini kiriting.</p><div class="step-line"><i></i></div></article><article class="step-card glass"><div class="step-top"><span>02 / ARIZA</span><span class="step-icon">✎</span></div><h3>Ma’lumot yuboring</h3><p>Ism, telefon va manzilni yozing. Arizangiz mas’ul xodimga boradi.</p><div class="step-line"><i></i></div></article><article class="step-card glass"><div class="step-top"><span>03 / TOPSHIRISH</span><span class="step-icon">↗</span></div><h3>Kelishib topshiring</h3><p>Olib ketish yoki o‘zingiz olib borish vaqtini kelishib olamiz.</p><div class="step-line"><i></i></div></article></div>
+      </section>
+
+      <section class="about-section" id="about"><div class="about-logo"><div class="about-logo-disc"><img src="./assets/asra-mark.png" alt="ASRA belgisi"></div><span>asra<span>.</span></span></div><div class="about-copy"><div class="eyebrow">BIZNING MAQSAD</div><h2>Bugun asraymiz.<br><span>Ertaga yutamiz.</span></h2><p>ASRA — qayta ishlash mumkin bo‘lgan buyumlarni yig‘ish va topshirish jarayonini odamlarga qulay qilish uchun yaratilgan xizmat. Biz uchun har bir topshirilgan buyum — resurslardan oqilona foydalanish sari tashlangan qadam.</p><div class="about-location"><span>⌖</span><div><b>Andijon viloyati, Baliqchi tumani</b><small>ASRA qayta ishlash xizmati</small></div></div></div></section>
+
+      <section class="contact-panel glass" id="contact"><div><div class="eyebrow">BOG‘LANISH</div><h2>Savolingiz bormi?<br><span>Bizga qo‘ng‘iroq qiling.</span></h2><p>Mahsulot turi va topshirish shartlari bo‘yicha ma’lumot oling.</p></div><a class="contact-number" href="tel:+998991179292"><small>TELEFON RAQAM</small><b>+998 99 117 92 92</b><span>Qo‘ng‘iroq qilish <i>↗</i></span></a></section>
+    </main>
+    <footer><a class="footer-brand" href="#home"><img src="./assets/asra-mark.png" alt="">asra<span>.</span></a><p>© <span id="year"></span> ASRA. Qayta ishlash — kelajak uchun.</p><a class="footer-up" href="#home">Yuqoriga qaytish ↑</a></footer>
+  </div>
+  <nav class="mobile-nav glass" id="mobileNav" aria-label="Mobil menyu"><span class="mobile-glider" id="mobileGlider"></span><a href="#home" class="active"><i>⌂</i><small>Bosh sahifa</small></a><a href="#materials"><i>▦</i><small>Mahsulotlar</small></a><a href="#how"><i>↻</i><small>Jarayon</small></a><a href="#contact"><i>☎</i><small>Aloqa</small></a></nav>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden><section class="request-modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" aria-label="Yopish">×</button><div class="modal-eyebrow">ASRA / TOPSHIRISH ARIZASI</div><h2 id="modalTitle">Mahsulot topshirish</h2><p class="modal-subtitle" id="modalProductName">Tanlangan mahsulot</p>
+    <form id="requestForm"><input type="hidden" id="productField" name="product"><div class="form-grid"><label>Ism *<input name="firstName" required maxlength="60" placeholder="Ismingiz"></label><label>Familiya *<input name="lastName" required maxlength="60" placeholder="Familiyangiz"></label><label>Telefon raqam *<input name="phone" required type="tel" inputmode="tel" placeholder="+998 90 123 45 67"></label><label>Miqdori (kg) *<input name="amount" id="amountInput" required type="number" min="0.1" step="0.1" placeholder="Masalan, 120"></label><label>Viloyat *<select name="region" id="regionSelect" required><option value="">Viloyatni tanlang</option></select></label><label>Tuman / shahar *<select name="district" id="districtSelect" required disabled><option value="">Avval viloyatni tanlang</option></select></label></div>
+    <label class="full-label">To‘liq manzil *<input name="address" required maxlength="220" placeholder="Mahalla, ko‘cha, uy raqami"></label>
+    <div class="delivery-choice"><span class="field-title">Topshirish usuli *</span><label class="choice"><input type="radio" name="delivery" value="Uydan olib ketish" id="pickupRadio"><span><b>Uydan olib ketish</b><small>100 kg va undan ortiq miqdor uchun</small></span></label><label class="choice"><input type="radio" name="delivery" value="O‘zim olib boraman" checked><span><b>O‘zim olib boraman</b><small>Korxonaga o‘zim yetkazaman</small></span></label><p class="pickup-hint" id="pickupHint">100 kg dan kam bo‘lsa, “O‘zim olib boraman”ni tanlang.</p></div>
+    <label class="full-label">Izoh (ixtiyoriy)<textarea name="note" rows="3" maxlength="700" placeholder="Mahsulot holati yoki qo‘shimcha ma’lumot..."></textarea></label><label class="consent"><input type="checkbox" required><span>Ma’lumotlarim arizani ko‘rib chiqish va men bilan bog‘lanish uchun yuborilishiga roziman.</span></label><button class="button button-green submit-btn" type="submit" id="submitBtn">Arizani yuborish <span>↗</span></button><p class="form-status" id="formStatus" role="status"></p><small class="secure-note">+998 99 117 92 92 · Arizalar Telegram botga yuboriladi.</small></form>
+  </section></div><div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body></html>
