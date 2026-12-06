@@ -79,7 +79,7 @@ document.getElementById("closeModal").addEventListener("click",closeModal);modal
 regionSelect.addEventListener("change",()=>{districtSelect.innerHTML='<option value="">Tumanni tanlang</option>';const list=regions[regionSelect.value]||[];list.forEach(d=>districtSelect.add(new Option(d,d)));districtSelect.disabled=!list.length;});
 const amountInput=document.getElementById("amountInput"),pickupRadio=document.getElementById("pickupRadio"),pickupHint=document.getElementById("pickupHint");
 amountInput.addEventListener("input",()=>{const eligible=Number(amountInput.value)>=100;pickupRadio.disabled=!eligible;if(!eligible&&pickupRadio.checked)form.elements.delivery.value="O‘zim olib boraman";pickupHint.textContent=eligible?"100 kg va undan ortiq: uydan olib ketish variantini tanlashingiz mumkin.":"100 kg dan kam bo‘lsa, “O‘zim olib boraman”ni tanlang.";});
-form.addEventListener("submit",async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());const btn=document.getElementById("submitBtn");btn.disabled=true;btn.textContent="Yuborilmoqda...";statusEl.textContent="";try{const response=await fetch("/api/telegram",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Arizani yuborib bo‘lmadi.");statusEl.textContent="Arizangiz qabul qilindi! Tez orada siz bilan bog‘lanamiz.";statusEl.className="form-status success";form.reset();districtSelect.innerHTML='<option value="">Avval viloyatni tanlang</option>';districtSelect.disabled=true;setTimeout(closeModal,2300);}catch(err){statusEl.textContent=err.message.includes("Failed to fetch")?"Server sozlanmagan yoki internet bilan aloqa yo‘q. Sayt egasi Telegram sozlamalarini tekshirsin.":err.message;statusEl.className="form-status error";}finally{btn.disabled=false;btn.innerHTML='Arizani yuborish <span>↗</span>';}});
+form.addEventListener("submit",async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());const btn=document.getElementById("submitBtn");btn.disabled=true;btn.textContent="Yuborilmoqda...";statusEl.textContent="";try{const response=await fetch("/api/telegram",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const result=await response.json().catch(()=>({}));if(!response.ok){const detail=result.error||`Server xatosi (${response.status}).`;throw new Error(`${detail}${result.code?` [${result.code}]`:""}`);}statusEl.textContent="Arizangiz qabul qilindi! Tez orada siz bilan bog‘lanamiz.";statusEl.className="form-status success";form.reset();districtSelect.innerHTML='<option value="">Avval viloyatni tanlang</option>';districtSelect.disabled=true;setTimeout(closeModal,2300);}catch(err){statusEl.textContent=err.message.includes("Failed to fetch")?"Serverga ulanib bo‘lmadi. Vercel Deployment va /api/health manzilini tekshiring.":err.message;statusEl.className="form-status error";}finally{btn.disabled=false;btn.innerHTML='Arizani yuborish <span>↗</span>';}});
 document.getElementById("year").textContent=new Date().getFullYear();
 // Intro: logo appears first, the ASRA wordmark follows, then the website fades in. No spinning.
 window.addEventListener("load",()=>{setTimeout(()=>document.getElementById("intro").classList.add("intro-done"),2600);});
@@ -90,7 +90,7 @@ const systemState = document.getElementById("systemState");
 if (systemState) {
   fetch("/api/health", { cache: "no-store", headers: { "Accept": "application/json" } })
     .then(async (response) => {
-      if (!response.ok) throw new Error("API javob bermadi");
+      if (!response.ok) throw new Error(`API HTTP ${response.status}`);
       return response.json();
     })
     .then((health) => {
@@ -114,6 +114,6 @@ if (systemState) {
     })
     .catch(() => {
       systemState.innerHTML = '<i class="state-warn"></i> API javob bermayapti';
-      systemState.title = " /api/health endpoint topilmadi yoki server xatolik qaytardi. Vercel'da api/ papkasi index.html bilan bir darajada ekanini tekshiring.";
+      systemState.title = " /api/health javobi olinmadi. Browser manziliga /api/health qo‘shib oching va Vercel Runtime Logs tekshiring.";
     });
 }

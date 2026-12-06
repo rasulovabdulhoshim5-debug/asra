@@ -1,8 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
   "functions": {
-    "api/*.js": {
+    "api/health.js": {
+      "maxDuration": 15
+    },
+    "api/telegram.js": {
       "maxDuration": 20
     }
   }

@@ -1,2 +1,3 @@
-ASRA Vercel API + Telegram — Version 1.4.0
-Modern Web Request/Response functions
+ASRA Vercel API + Telegram
+Version: 1.5.0
+API handler: named GET/POST exports

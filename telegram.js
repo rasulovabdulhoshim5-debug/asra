@@ -1,100 +1,133 @@
-// ASRA Telegram order endpoint for Vercel Node.js Functions.
-// Configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Vercel Environment Variables.
+// ASRA order endpoint for Vercel Node.js Functions.
+// POST /api/telegram — validates an order and forwards it to the configured Telegram chat.
+const json = (body, status = 200) => Response.json(body, {
+  status,
+  headers: { "Cache-Control": "no-store, max-age=0" }
+});
 
-const REQUIRED_FIELDS = [
+const REQUIRED = [
   "product", "firstName", "lastName", "phone", "amount",
   "region", "district", "address", "delivery"
 ];
 
-function clean(value, maxLength = 500) {
+function text(value, maxLength = 500) {
   return String(value ?? "").trim().slice(0, maxLength);
 }
 
-function escapeHtml(value) {
-  return clean(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function html(value, maxLength = 500) {
+  return text(value, maxLength)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
-async function readJsonBody(req) {
-  // Vercel's Node helper normally parses JSON into req.body. This fallback
-  // also supports a raw Node request stream when running locally.
-  if (req.body && typeof req.body === "object") return req.body;
-  let raw = "";
-  for await (const chunk of req) {
-    raw += chunk.toString();
-    if (raw.length > 20_000) throw new Error("Ariza hajmi juda katta.");
-  }
-  if (!raw) return {};
-  try { return JSON.parse(raw); }
-  catch { throw new Error("JSON formatidagi ariza yuborilmadi."); }
+export function GET() {
+  return json({
+    ok: true,
+    api: "online",
+    endpoint: "/api/telegram",
+    method: "POST",
+    message: "Telegram buyurtma endpointi ishlayapti. Ariza yuborish uchun POST ishlating."
+  });
 }
 
-export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ ok: false, error: "Faqat POST so‘rovi qabul qilinadi." });
-  }
-
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+export async function POST(request) {
+  const token = text(process.env.TELEGRAM_BOT_TOKEN, 300);
+  const chatId = text(process.env.TELEGRAM_CHAT_ID, 100);
   if (!token || !chatId) {
-    return res.status(503).json({
+    const missing = [];
+    if (!token) missing.push("TELEGRAM_BOT_TOKEN");
+    if (!chatId) missing.push("TELEGRAM_CHAT_ID");
+    return json({
       ok: false,
-      error: "Telegram hali sozlanmagan. Vercel Environment Variables bo‘limiga TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID kiriting."
-    });
+      code: "TELEGRAM_NOT_CONFIGURED",
+      missing,
+      error: "Telegram sozlanmagan. Vercel → Settings → Environment Variables ichida ko‘rsatilgan qiymatlarni kiriting va Redeploy qiling."
+    }, 503);
+  }
+
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return json({ ok: false, code: "INVALID_CONTENT_TYPE", error: "So‘rov JSON formatida bo‘lishi kerak." }, 415);
   }
 
   let data;
-  try { data = await readJsonBody(req); }
-  catch (error) { return res.status(400).json({ ok: false, error: error.message }); }
+  try {
+    data = await request.json();
+  } catch {
+    return json({ ok: false, code: "INVALID_JSON", error: "Ariza ma’lumotlarini o‘qib bo‘lmadi. Formani qayta yuboring." }, 400);
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return json({ ok: false, code: "INVALID_BODY", error: "Ariza ma’lumotlari noto‘g‘ri formatda." }, 400);
+  }
 
-  const missing = REQUIRED_FIELDS.filter((field) => !clean(data[field]));
+  const missing = REQUIRED.filter((key) => !text(data[key]));
   if (missing.length) {
-    return res.status(400).json({ ok: false, error: "Majburiy maydonlarni to‘liq to‘ldiring." });
+    return json({ ok: false, code: "REQUIRED_FIELDS", missing, error: "Majburiy maydonlarni to‘liq to‘ldiring." }, 400);
+  }
+
+  const firstName = text(data.firstName, 60);
+  const lastName = text(data.lastName, 60);
+  const phone = text(data.phone, 40);
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (firstName.length < 2 || lastName.length < 2) {
+    return json({ ok: false, code: "INVALID_NAME", error: "Ism va familiyani to‘liq kiriting." }, 400);
+  }
+  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    return json({ ok: false, code: "INVALID_PHONE", error: "Telefon raqamini to‘g‘ri kiriting." }, 400);
   }
 
   const amount = Number(data.amount);
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000) {
-    return res.status(400).json({ ok: false, error: "Mahsulot miqdorini to‘g‘ri kiriting." });
-  }
-  if (data.delivery === "Uydan olib ketish" && amount < 100) {
-    return res.status(400).json({ ok: false, error: "Uydan olib ketish uchun kamida 100 kg bo‘lishi kerak." });
-  }
-  if (!["Uydan olib ketish", "O‘zim olib boraman"].includes(data.delivery)) {
-    return res.status(400).json({ ok: false, error: "Topshirish usulini to‘g‘ri tanlang." });
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+    return json({ ok: false, code: "INVALID_AMOUNT", error: "Mahsulot miqdorini to‘g‘ri kiriting." }, 400);
   }
 
-  const fields = [
+  const delivery = text(data.delivery, 50);
+  if (!["Uydan olib ketish", "O‘zim olib boraman"].includes(delivery)) {
+    return json({ ok: false, code: "INVALID_DELIVERY", error: "Topshirish usulini tanlang." }, 400);
+  }
+  if (delivery === "Uydan olib ketish" && amount < 100) {
+    return json({ ok: false, code: "PICKUP_MINIMUM", error: "Uydan olib ketish xizmati uchun kamida 100 kg bo‘lishi kerak." }, 400);
+  }
+
+  const message = [
     "♻️ <b>YANGI ASRA ARIZASI</b>",
     "",
-    `📦 <b>Mahsulot:</b> ${escapeHtml(data.product)}`,
+    `📦 <b>Mahsulot:</b> ${html(data.product, 150)}`,
     `⚖️ <b>Miqdori:</b> ${amount} kg`,
-    `👤 <b>Mijoz:</b> ${escapeHtml(data.firstName)} ${escapeHtml(data.lastName)}`,
-    `📞 <b>Telefon:</b> ${escapeHtml(data.phone)}`,
-    `📍 <b>Hudud:</b> ${escapeHtml(data.region)}, ${escapeHtml(data.district)}`,
-    `🏠 <b>Manzil:</b> ${escapeHtml(data.address)}`,
-    `🚚 <b>Topshirish:</b> ${escapeHtml(data.delivery)}`,
-    `📝 <b>Izoh:</b> ${escapeHtml(data.note || "Yo‘q")}`,
+    `👤 <b>Mijoz:</b> ${html(firstName, 60)} ${html(lastName, 60)}`,
+    `📞 <b>Telefon:</b> ${html(phone, 40)}`,
+    `📍 <b>Hudud:</b> ${html(data.region, 100)}, ${html(data.district, 100)}`,
+    `🏠 <b>Manzil:</b> ${html(data.address, 220)}`,
+    `🚚 <b>Topshirish:</b> ${html(delivery, 50)}`,
+    `📝 <b>Izoh:</b> ${html(data.note || "Yo‘q", 700)}`,
     "",
     "ASRA saytidan yuborildi."
-  ];
+  ].join("\n");
 
   try {
-    const telegramResponse = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const tgResponse = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text: fields.join("\n"), parse_mode: "HTML" }),
-      signal: AbortSignal.timeout(10000)
+      body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: "HTML" }),
+      signal: AbortSignal.timeout(12000)
     });
-    const telegramResult = await telegramResponse.json().catch(() => ({}));
-    if (!telegramResponse.ok || !telegramResult.ok) {
-      // Keep Telegram's technical response out of the public client response.
-      console.error("ASRA Telegram send failed:", telegramResult.description || telegramResponse.status);
-      return res.status(502).json({ ok: false, error: "Telegram xabarni qabul qilmadi. Bot tokeni va chat ID ni tekshiring." });
+    const tgResult = await tgResponse.json().catch(() => ({}));
+    if (!tgResponse.ok || tgResult.ok !== true) {
+      console.error("ASRA Telegram send failed:", tgResult.description || tgResponse.status);
+      return json({
+        ok: false,
+        code: "TELEGRAM_SEND_FAILED",
+        error: "Telegram xabarni yubormadi. Botga /start yuborilganini, Chat ID to‘g‘riligini va bot guruhga qo‘shilganini tekshiring."
+      }, 502);
     }
-    return res.status(200).json({ ok: true, message: "Ariza Telegram botga yuborildi." });
+    return json({ ok: true, code: "SENT", message: "Arizangiz qabul qilindi va Telegram botga yuborildi." });
   } catch (error) {
-    console.error("ASRA Telegram request error:", error.message);
-    return res.status(502).json({ ok: false, error: "Telegram bilan bog‘lanib bo‘lmadi. Keyinroq qayta urinib ko‘ring." });
+    console.error("ASRA Telegram network error:", error?.message || error);
+    return json({
+      ok: false,
+      code: "TELEGRAM_NETWORK_ERROR",
+      error: "Telegram serveriga ulanishda vaqtinchalik xatolik. Birozdan keyin qayta urinib ko‘ring."
+    }, 502);
   }
 }
