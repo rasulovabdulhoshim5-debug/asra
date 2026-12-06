@@ -88,15 +88,16 @@ window.addEventListener("load",()=>{setTimeout(()=>document.getElementById("intr
 // Show a truthful system status from the deployed Vercel API.
 const systemState = document.getElementById("systemState");
 if (systemState) {
-  fetch("/api/health", { headers: { "Accept": "application/json" } })
+  fetch("/api/health", { cache: "no-store", headers: { "Accept": "application/json" } })
     .then(async (response) => {
       if (!response.ok) throw new Error("API javob bermadi");
       return response.json();
     })
     .then((health) => {
+      if (health.api !== "online" || health.ok !== true) throw new Error("ASRA API function javobi noto‘g‘ri");
       if (!health.telegramConfigured) {
-        systemState.innerHTML = '<i class="state-warn"></i> Sayt faol · Bot sozlanmagan';
-        systemState.title = "Vercel Environment Variables ichida TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID kiriting.";
+        systemState.innerHTML = '<i class="state-warn"></i> API ishlayapti · Bot sozlanmagan';
+        systemState.title = "API faol. Vercel Environment Variables ichiga TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID kiriting, so‘ng Redeploy qiling.";
       } else if (health.telegramTokenValid === false) {
         systemState.innerHTML = '<i class="state-warn"></i> Bot tokenini tekshiring';
         systemState.title = "TELEGRAM_BOT_TOKEN noto‘g‘ri yoki bekor qilingan.";
@@ -112,7 +113,7 @@ if (systemState) {
       }
     })
     .catch(() => {
-      systemState.innerHTML = '<i class="state-warn"></i> Sayt faol · API aniqlanmadi';
-      systemState.title = "Sayt statik rejimda ochildi. Vercel API joylashuvini tekshiring.";
+      systemState.innerHTML = '<i class="state-warn"></i> API javob bermayapti';
+      systemState.title = " /api/health endpoint topilmadi yoki server xatolik qaytardi. Vercel'da api/ papkasi index.html bilan bir darajada ekanini tekshiring.";
     });
 }

@@ -1,56 +1,77 @@
-# ASRA — Vercel + Telegram bot (1.3.0)
+# ASRA — Vercel API + Telegram (1.4.0)
 
-Bu loyiha HTML/CSS/JavaScript frontend va Vercel Node.js Functions backendidan iborat.
+Ushbu loyiha oddiy HTML/CSS/JS frontend va Vercel Node.js Functions backendidan iborat. API kodlari Vercel'ning zamonaviy Web Request/Response handler usulida yozilgan.
 
-## 1. ZIP'ni to‘g‘ri joylashtirish
+## 1. GitHub'ga to‘g‘ri joylash
 
-1. ZIP'ni oching. Ichidagi fayllar bitta loyiha papkasida ko‘rinishi kerak: `index.html`, `styles.css`, `app.js`, `package.json`, `vercel.json`, `assets/` va `api/`.
-2. Butun ichki tarkibni GitHub repository'ning **eng yuqori (root)** qismiga yuklang. `index.html` boshqa ichki papka ichida qolib ketmasin.
-3. Vercel'da shu repository'ni import qiling.
-4. Project Settings → Build and Development Settings:
-   - Framework Preset: **Other**
-   - Root Directory: **./**
-   - Build Command: **Override o‘chiq / bo‘sh**
-   - Output Directory: **Override o‘chiq / bo‘sh**
-   - Install Command: **Override o‘chiq / bo‘sh**
-5. Deploy qiling. `api/` ichidagi JavaScript fayllar Vercel Function sifatida aniqlanadi.
+ZIP'ni oching. ZIP ichidagi elementlarni GitHub repository'ning eng yuqori (root) qismiga joylang. GitHub'da quyidagi fayl/papkalar aynan bir joyda ko‘rinishi kerak:
 
-**Logotip:** ASRA belgisi HTML ichiga ham o‘rnatilgan (inline WebP data URI). Shuning uchun logotip ko‘rinishi endi `/assets/` papkasi yo‘li yoki alohida logo fayli yuklanishiga bog‘liq emas. Favicon ham inline. `assets/asra-mark.png` va `assets/asra-mark.webp` zaxira fayl sifatida saqlangan.
+```
+index.html
+app.js
+styles.css
+package.json
+vercel.json
+api/
+  health.js
+  telegram.js
+assets/
+  asra-logo.webp
+  asra-mark.png
+  asra-mark.webp
+```
 
-## 2. Telegram botni ulash
+**Muhim:** `api/` papkasini `public/`, `dist/` yoki ichma-ich `asra/` papkaga joylamang. `index.html` bilan `api/` bir xil root darajada bo‘lishi kerak. ZIP faylning o‘zini GitHub'ga yuklash yetarli emas — ZIP'ni ochib, ichidagi fayllarni joylang.
+
+## 2. Vercel project sozlamalari
+
+Vercel → Project → Settings → General / Build & Development Settings:
+
+- Root Directory: `./`
+- Framework Preset: `Other`
+- Build Command: bo‘sh / Override o‘chiq
+- Output Directory: bo‘sh / Override o‘chiq
+- Install Command: bo‘sh / Override o‘chiq
+
+`vercel.json` API fayllari uchun `api/*.js` funksiyalarini e’lon qiladi. `api/` papkasi Vercel project root'ida turishi shart.
+
+## 3. Telegram botni ulash
 
 1. Telegram'da BotFather orqali bot yarating va token oling.
-2. O‘zingizning Telegram akkauntingizdan yangi botga `/start` yuboring. Bot foydalanuvchi bilan birinchi bo‘lib shaxsiy chatni boshlay olmaydi.
-3. O‘zingizga yoki guruhingizga yuboriladigan xabar uchun chat ID kerak. Oson aniqlash uchun loyiha ichidagi `tools/get-chat-id.mjs` skriptidan foydalaning. Kompyuteringizda Node.js bo‘lsa, loyiha papkasida terminal ochib `node tools/get-chat-id.mjs` buyrug‘ini kiriting. Tokenni faqat o‘z terminalingizga kiriting; skript uni saqlamaydi va ekranga qayta chiqarmaydi. Avval botga `/start` yuborgan bo‘ling. Guruh bo‘lsa botni guruhga qo‘shib, guruhga xabar yuboring.
-4. Vercel → Project → Settings → Environment Variables bo‘limida quyidagilarni kiriting:
-   - `TELEGRAM_BOT_TOKEN` — BotFather tokeni (**Secret** turida saqlang)
-   - `TELEGRAM_CHAT_ID` — xabar boradigan chat ID (**Config** bo‘lishi mumkin)
-5. Environment scope sifatida Production'ni tanlang (Preview'da ham sinamoqchi bo‘lsangiz Preview'ni ham belgilang).
-6. Saqlagach, Deployments → eng oxirgi deployment → Redeploy qiling. Environment Variables o‘zgarganda qayta deploy kerak.
-7. Brauzerda `https://SIZNING-DOMENINGIZ.vercel.app/api/health` manzilini oching.
+2. O‘zingizning Telegram akkauntingizdan yangi botga `/start` yuboring. Bot siz bilan shaxsiy chatni o‘zi boshlay olmaydi.
+3. Xabar boradigan Telegram chat ID'ni oling. Guruhga yuborilsa, botni guruhga qo‘shib, guruhga xabar yozing va guruh chat ID'sidan foydalaning.
+4. Vercel → Project → Settings → Environment Variables ichiga quyidagilarni kiriting:
+   - `TELEGRAM_BOT_TOKEN` — BotFather bergan token. Secret sifatida saqlang.
+   - `TELEGRAM_CHAT_ID` — xabar boradigan shaxsiy chat yoki guruh ID'si.
+5. Environment scope'da Production'ni belgilang. Preview'da ham sinamoqchi bo‘lsangiz, Preview'ni ham belgilang.
+6. Saqlagach Deployments → oxirgi deployment → Redeploy qiling. Environment Variables yangi deployment'da qo‘llanadi.
 
-Tekshiruv natijasi:
-- `telegramConfigured: false` — token yoki chat ID kiritilmagan.
-- `telegramTokenValid: false` — bot token noto‘g‘ri.
-- `telegramChatValid: false` — Chat ID xato, yoki bot shu chatni ko‘ra olmayapti. Shaxsiy chatda botga `/start` yuboring; guruhda bot a’zo va yozish huquqiga ega ekanini tekshiring.
-- `diagnostic: "CONNECTED"` va `telegramChatValid: true` — token ham, xabar boradigan chat ham tekshiruvdan o‘tgan.
+Bot tokenini HTML, `app.js`, GitHub yoki ochiq joyga yozmang. Faqat Vercel Environment Variables'da saqlang. Token oshkor bo‘lgan bo‘lsa, BotFather orqali yangilang.
 
-Saytdan sinov arizasi yuboring. Mijoz ma’lumotlari Vercel API orqali Telegram'dagi ko‘rsatilgan chatga boradi. Bot tokeni frontendga chiqarilmaydi.
+## 4. API holatini tekshirish
 
-## 3. Muhim xavfsizlik
+Sayt domeningizga quyidagi manzilni qo‘shib oching:
 
-- Bot tokenini hech qachon `index.html`, `app.js`, GitHub yoki shu chatga yozmang. Faqat Vercel Environment Variables ichida saqlang. Chat ID skripti ham tokenni faylga yozmaydi.
-- Agar token ommaga ko‘rinib qolgan bo‘lsa, BotFather orqali yangisini oling va Vercel'dagi qiymatni yangilang.
-- API miqdor va majburiy maydonlarni server tomonida qayta tekshiradi. 100 kg dan kam bo‘lsa, “Uydan olib ketish” arizasi qabul qilinmaydi.
+`https://SIZNING-DOMENINGIZ.vercel.app/api/health`
 
-## 4. Muhim URL'lar
+Kutiladigan natijalar:
+
+- `"api":"online"` — Vercel API funksiyasi ishlayapti.
+- `"diagnostic":"ENV_MISSING"` — API ishlayapti, ammo token yoki chat ID kiritilmagan. `missing` maydoni qaysi biri yo‘qligini ko‘rsatadi.
+- `"diagnostic":"TOKEN_INVALID"` — token noto‘g‘ri yoki bekor qilingan.
+- `"diagnostic":"CHAT_NOT_ACCESSIBLE"` — chat ID noto‘g‘ri yoki bot chatga kira olmayapti. Shaxsiy chatda botga `/start` yuboring.
+- `"diagnostic":"CONNECTED"` — API, bot tokeni va chat ID tekshiruvdan o‘tgan.
+
+Agar `/api/health` sahifasi Vercel'ning `404 NOT_FOUND` xatosini bersa, ko‘pincha repository root, Root Directory yoki `api/` papkasining joylashuvi noto‘g‘ri. Agar `500 FUNCTION_INVOCATION_FAILED` bo‘lsa, Vercel → Functions/Runtime Logs ichidagi xato tafsilotini ko‘ring.
+
+## 5. Buyurtmalar
+
+Mijoz formani yuborganda frontend `POST /api/telegram` so‘rovini jo‘natadi. API barcha majburiy maydonlarni qayta tekshiradi va xabarni `TELEGRAM_CHAT_ID` ga yuboradi. 100 kg dan kam miqdorda “Uydan olib ketish” varianti rad etiladi.
+
+## 6. Tezkor tekshiruv manzillari
 
 - Sayt: `https://SIZNING-DOMENINGIZ.vercel.app/`
-- Telegram sozlamasi/ulanish tekshiruvi: `https://SIZNING-DOMENINGIZ.vercel.app/api/health`
-- Ariza endpointi: `POST https://SIZNING-DOMENINGIZ.vercel.app/api/telegram`
+- API holati: `https://SIZNING-DOMENINGIZ.vercel.app/api/health`
+- Ariza yuborish endpointi: `POST https://SIZNING-DOMENINGIZ.vercel.app/api/telegram`
 
-## 5. ASRA ma’lumotlari
-
-- Hudud: Andijon viloyati, Baliqchi tumani
-- Telefon: +998 99 117 92 92
-- Mahsulotlar ro‘yxati `app.js` ichida joylashgan.
+ASRA hududi: Andijon viloyati, Baliqchi tumani. Aloqa: +998 99 117 92 92.
