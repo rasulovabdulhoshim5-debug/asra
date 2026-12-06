@@ -83,3 +83,26 @@ form.addEventListener("submit",async e=>{e.preventDefault();const data=Object.fr
 document.getElementById("year").textContent=new Date().getFullYear();
 // Intro: logo appears first, the ASRA wordmark follows, then the website fades in. No spinning.
 window.addEventListener("load",()=>{setTimeout(()=>document.getElementById("intro").classList.add("intro-done"),2600);});
+
+
+// Show a truthful system status from the deployed Vercel API.
+const systemState = document.getElementById("systemState");
+if (systemState) {
+  fetch("/api/health", { headers: { "Accept": "application/json" } })
+    .then(async (response) => {
+      if (!response.ok) throw new Error("API javob bermadi");
+      return response.json();
+    })
+    .then((health) => {
+      systemState.innerHTML = health.telegramConfigured
+        ? '<i></i> Server tayyor · Bot sozlangan'
+        : '<i class="state-warn"></i> Sayt faol · Bot sozlanmagan';
+      systemState.title = health.telegramConfigured
+        ? "Telegram API sozlamalari topildi"
+        : "Vercel'da TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID ni kiriting";
+    })
+    .catch(() => {
+      systemState.innerHTML = '<i class="state-warn"></i> Sayt faol · API aniqlanmadi';
+      systemState.title = "Sayt statik rejimda ochildi. Vercel API joylashuvini tekshiring.";
+    });
+}
