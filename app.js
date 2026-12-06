@@ -94,12 +94,22 @@ if (systemState) {
       return response.json();
     })
     .then((health) => {
-      systemState.innerHTML = health.telegramConfigured
-        ? '<i></i> Server tayyor · Bot sozlangan'
-        : '<i class="state-warn"></i> Sayt faol · Bot sozlanmagan';
-      systemState.title = health.telegramConfigured
-        ? "Telegram API sozlamalari topildi"
-        : "Vercel'da TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID ni kiriting";
+      if (!health.telegramConfigured) {
+        systemState.innerHTML = '<i class="state-warn"></i> Sayt faol · Bot sozlanmagan';
+        systemState.title = "Vercel Environment Variables ichida TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID kiriting.";
+      } else if (health.telegramTokenValid === false) {
+        systemState.innerHTML = '<i class="state-warn"></i> Bot tokenini tekshiring';
+        systemState.title = "TELEGRAM_BOT_TOKEN noto‘g‘ri yoki bekor qilingan.";
+      } else if (health.telegramChatValid === false) {
+        systemState.innerHTML = '<i class="state-warn"></i> Bot chat topilmadi';
+        systemState.title = "TELEGRAM_CHAT_ID ni tekshiring. Shaxsiy chatda botga avval /start yuboring.";
+      } else if (health.telegramChatValid === true) {
+        systemState.innerHTML = '<i></i> Telegram bot ulangan';
+        systemState.title = "Bot tokeni va xabar boradigan chat tekshirildi.";
+      } else {
+        systemState.innerHTML = '<i class="state-warn"></i> Telegram tekshiruvi vaqtincha yo‘q';
+        systemState.title = "Telegram API bilan aloqa bo‘lmadi. Keyinroq tekshiring.";
+      }
     })
     .catch(() => {
       systemState.innerHTML = '<i class="state-warn"></i> Sayt faol · API aniqlanmadi';
